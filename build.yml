@@ -1,0 +1,31 @@
+name: Build FLEXXZI jar
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Unzip source
+        run: |
+          mkdir -p work
+          unzip -q "$(ls *.zip | head -1)" -d work
+      - name: Build
+        run: |
+          DIR="$(dirname "$(find work -name gradlew | head -1)")"
+          cd "$DIR"
+          chmod +x gradlew
+          ./gradlew build --no-daemon --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flexxzi-god-king-jar
+          path: |
+            work/**/build/libs/*.jar
+            !work/**/build/libs/*-sources.jar
